@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" translate="no">
-<head><script id="vchk">(function(){var V='20261223201613';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261225025207';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -274,7 +274,10 @@ const doneView=()=>{app.innerHTML=gate(`<h1>Đã nộp bài thi</h1><p>Bài củ
 /* ---------- vào bài ---------- */
 const fresh=()=>({v:1,aid:Math.random().toString(36).slice(2,10),sid:'',sidT:0,rev:0,t0:0,ph:'G',sec:{},ans:{},txt:'',al:[],ev:[],ws:[],sub:0,tel:''});
 let AUD=null;function loadAudio(cb){if(AUD)return AUD;return AUD=(async()=>{const r=await fetch('nghe.mp3');if(!r.ok)throw new Error('audio');const N=+r.headers.get('content-length')||12490000,rd=r.body.getReader(),a=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;a.push(value);n+=value.length;cb&&cb(Math.min(99,Math.round(n*100/N)))}au.src=URL.createObjectURL(new Blob(a,{type:'audio/mpeg'}));cb&&cb(100)})().catch(e=>{AUD=null;throw e})}
-function chime(){const C=new (window.AudioContext||window.webkitAudioContext)();[523,659,784].forEach((f,i)=>{const o=C.createOscillator(),g=C.createGain(),t=C.currentTime+i*.28;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(C.destination);o.start(t);o.stop(t+.65)})}
+/* tiếng thử đi cùng đường với bài nghe (thẻ audio): iPhone gạt im lặng tắt Web Audio, tiếng thử mà im thì thí sinh tưởng máy hỏng */
+let CHM=null;function chime(){if(!CHM){const Z=22050,N=Math.round(Z*1.3),b=new DataView(new ArrayBuffer(44+N*2)),s=(o,t)=>{for(let i=0;i<t.length;i++)b.setUint8(o+i,t.charCodeAt(i))};s(0,'RIFF');b.setUint32(4,36+N*2,true);s(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,Z,true);b.setUint32(28,Z*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);s(36,'data');b.setUint32(40,N*2,true);
+  for(let i=0;i<N;i++){let v=0;[523,659,784].forEach((f,k)=>{const t=i/Z-k*.28;if(t>0&&t<.65)v+=Math.sin(2*Math.PI*f*t)*.35*(t<.03?t/.03:Math.exp((.03-t)*10.3))});b.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,v))*32767),true)}
+  CHM=new Audio(URL.createObjectURL(new Blob([b.buffer],{type:'audio/wav'})))}CHM.currentTime=0;CHM.play().catch(()=>{})}
 function preview(){PRE=true;LIVE=false;S=fresh();au.src='nghe.mp3';show()}
 async function entry(){
   if(window.FBERR){app.innerHTML=gate('<h1>Chưa kết nối được</h1><p>Kiểm tra mạng rồi tải lại trang.</p><button class="btn" onclick="location.reload()">Tải lại</button>');return}
